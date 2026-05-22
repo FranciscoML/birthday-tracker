@@ -12,7 +12,7 @@ interface Props {
 export default function BirthdayCard({ birthday, onEdit, onDelete, style }: Props) {
   const { id, name, note, day, month, year } = birthday;
   const today   = isToday(day, month);
-  const age     = calcAge(year);
+  const age     = calcAge(year, month, day);
   const daysLeft = daysUntilBirthday(day, month);
 
   return (
@@ -28,13 +28,17 @@ export default function BirthdayCard({ birthday, onEdit, onDelete, style }: Prop
         <p className="bc-name">{name}</p>
         {note && <p className="bc-note">{note}</p>}
         <div className="bc-meta">
-          {age !== null && <span className="bc-age">{today ? age : age + 1} años</span>}
-          {!today && (
-            <span className="bc-days">
-              {daysLeft === 0 ? "¡Hoy!" : `en ${daysLeft} día${daysLeft !== 1 ? "s" : ""}`}
-            </span>
+          {today ? (
+            <>
+              <span className="bc-badge">🎂 ¡Hoy!</span>
+              {age !== null && <span className="bc-age">Cumple {age} años</span>}
+            </>
+          ) : (
+            <>
+              {age !== null && <span className="bc-age">Cumple {age} años</span>}
+              <span className="bc-days">en {daysLeft} día{daysLeft !== 1 ? "s" : ""}</span>
+            </>
           )}
-          {today && <span className="bc-badge">🎂 ¡Hoy!</span>}
         </div>
       </div>
 

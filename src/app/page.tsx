@@ -142,7 +142,7 @@ export default function Home() {
                   <div className="today-info">
                     <p className="today-name">{b.name}</p>
                     {b.note && <p className="today-note">{b.note}</p>}
-                    {b.age !== null && <p className="today-age">🎉 {b.age} años</p>}
+                    {b.age !== null && <p className="today-age">🎉 Cumple {b.age} años</p>}
                   </div>
                 </div>
               ))}

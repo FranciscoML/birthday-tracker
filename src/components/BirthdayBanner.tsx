@@ -27,8 +27,7 @@ export default function BirthdayBanner({ items }: Props) {
               <p className="name">{b.name}</p>
               {b.note && <p className="note">{b.note}</p>}
               <p className="sub">
-                en {b.days_until} día{b.days_until !== 1 ? "s" : ""}
-                {b.age !== null ? ` · ${b.age + 1} años` : ""}
+                {b.age !== null ? `Cumple ${b.age} años` : `en ${b.days_until} día${b.days_until !== 1 ? "s" : ""}`}
               </p>
             </div>
           </div>

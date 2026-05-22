@@ -12,12 +12,9 @@ export function formatBirthday(day: number, month: number, year?: number | null)
 export function calcAge(year: number | null, month?: number, day?: number): number | null {
   if (!year) return null;
   const today = new Date();
-  const age = today.getFullYear() - year;
-  if (month !== undefined && day !== undefined) {
-    const birthdayThisYear = new Date(today.getFullYear(), month - 1, day);
-    return birthdayThisYear > today ? age - 1 : age;
-  }
-  return age;
+  const currentYear = today.getFullYear();
+  // Edad que cumple este año (o que ya cumplió si el cumpleaños ya pasó)
+  return currentYear - year;
 }
 
 export function daysUntilBirthday(day: number, month: number): number {
