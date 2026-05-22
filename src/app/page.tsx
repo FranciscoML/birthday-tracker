@@ -41,14 +41,14 @@ export default function Home() {
   const todayBirthdays: UpcomingBirthday[] = useMemo(() => {
     return birthdays
       .filter(b => isToday(b.day, b.month))
-      .map(b => ({ ...b, age: calcAge(b.year), days_until: 0 }));
+      .map(b => ({ ...b, age: calcAge(b.year, b.month, b.day), days_until: 0 }));
   }, [birthdays]);
 
   // ── PRÓXIMOS 7 días (excluye hoy) ───────────────────────
   const upcoming: UpcomingBirthday[] = useMemo(() => {
     return birthdays
       .filter(b => !isToday(b.day, b.month))
-      .map(b => ({ ...b, age: calcAge(b.year), days_until: daysUntilBirthday(b.day, b.month) }))
+      .map(b => ({ ...b, age: calcAge(b.year, b.month, b.day), days_until: daysUntilBirthday(b.day, b.month) }))
       .filter(b => b.days_until <= 7 && b.days_until > 0)
       .sort((a, b) => a.days_until - b.days_until);
   }, [birthdays]);
