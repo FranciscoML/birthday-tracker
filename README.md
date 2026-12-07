@@ -2,6 +2,8 @@
 
 Aplicación personal para gestionar cumpleaños con notificaciones push automáticas. Desplegada en Vercel con base de datos en Supabase.
 
+**Versión actual:** `v1.1.1` · [Ver changelog](CHANGELOG.md)
+
 ## Stack
 
 | Capa | Tecnología |
@@ -159,8 +161,10 @@ birthday-tracker/
 │   └── import-excel.ts                   → Migración desde Excel
 ├── schema.sql                            → SQL para Supabase
 ├── vercel.json                           → Cron: 0 13 * * * (8am Lima)
+├── CHANGELOG.md                          → Historial de versiones
 ├── .env.example                          → Variables requeridas
 ├── .nvmrc                                → Node 24
+├── .node-version                         → Node 24 (otras herramientas)
 ├── setup.sh                              → Preparación local (sin generar código)
 └── package.json
 ```
@@ -258,6 +262,16 @@ suelen ser tráfico de bots o escaneos contra el proyecto. Para reducirlos:
 - El campo `year` se almacena como `NULL` cuando no se conoce; la edad se calcula en runtime
 - El cron de Vercel dispara a las `13:00 UTC` = `08:00 AM Lima (UTC-5)`
 - Los cálculos de "hoy" y "días restantes" usan la zona `America/Lima`
+
+## Changelog
+
+El historial completo de versiones está en [`CHANGELOG.md`](CHANGELOG.md).
+
+| Versión | Fecha | Resumen |
+|---|---|---|
+| `v1.1.1` | 2026-12-07 | Node.js 24 y deploy de Vercel restaurado |
+| `v1.1.0` | 2026-12-07 | Seguridad, validación, schema, cron, PWA y documentación |
+| `v1.0.0` | 2026-03-18 | Primera versión limpia del proyecto |
 
 ## Licencia
 
