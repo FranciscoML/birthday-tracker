@@ -39,8 +39,8 @@ export default function BirthdayModal({ open, initial, onSave, onClose }: Props)
     try {
       await onSave(form);
       onClose();
-    } catch {
-      setError("Error al guardar. Intenta de nuevo.");
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : "Error al guardar. Intenta de nuevo.");
     } finally {
       setSaving(false);
     }

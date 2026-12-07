@@ -9,24 +9,39 @@ export function formatBirthday(day: number, month: number, year?: number | null)
   return year ? `${base} de ${year}` : base;
 }
 
-export function calcAge(year: number | null, month?: number, day?: number): number | null {
+// Lima timezone (UTC-5, no DST) used for "today" calculations.
+const APP_TIMEZONE = "America/Lima";
+
+function getDatePartsInTZ(date: Date, timeZone = APP_TIMEZONE) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return { year: get("year"), month: get("month"), day: get("day") };
+}
+
+function utcDateFromYMD(year: number, month: number, day: number): number {
+  return Date.UTC(year, month - 1, day);
+}
+
+export function calcAge(year: number | null, _month?: number, _day?: number): number | null {
   if (!year) return null;
-  const today = new Date();
-  const currentYear = today.getFullYear();
-  // Edad que cumple este año (o que ya cumplió si el cumpleaños ya pasó)
-  return currentYear - year;
+  const today = getDatePartsInTZ(new Date());
+  return today.year - year;
 }
 
 export function daysUntilBirthday(day: number, month: number): number {
-  const today = new Date();
-  const thisYear = today.getFullYear();
-  let next = new Date(thisYear, month - 1, day);
-  if (next < today) next = new Date(thisYear + 1, month - 1, day);
-  const diff = next.getTime() - today.setHours(0, 0, 0, 0);
-  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  const today = getDatePartsInTZ(new Date());
+  const todayUTC = utcDateFromYMD(today.year, today.month, today.day);
+  let nextUTC = utcDateFromYMD(today.year, month, day);
+  if (nextUTC < todayUTC) nextUTC = utcDateFromYMD(today.year + 1, month, day);
+  return Math.round((nextUTC - todayUTC) / (1000 * 60 * 60 * 24));
 }
 
 export function isToday(day: number, month: number): boolean {
-  const today = new Date();
-  return today.getDate() === day && today.getMonth() + 1 === month;
+  const today = getDatePartsInTZ(new Date());
+  return today.day === day && today.month === month;
 }

@@ -20,6 +20,7 @@ export default function Home() {
 
   const [birthdays, setBirthdays] = useState<Birthday[]>([]);
   const [loading, setLoading]     = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch]       = useState("");
   const [filterMonth, setFilterMonth] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,10 +30,17 @@ export default function Home() {
   const currentMonth = new Date().getMonth() + 1; // 1-12
 
   const fetchBirthdays = async () => {
-    const res  = await fetch("/api/birthdays");
-    const data = await res.json();
-    setBirthdays(Array.isArray(data) ? data : []);
-    setLoading(false);
+    try {
+      const res = await fetch("/api/birthdays", { cache: "no-store" });
+      if (!res.ok) throw new Error("No se pudo cargar la lista");
+      const data = await res.json();
+      setBirthdays(Array.isArray(data) ? data : []);
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { fetchBirthdays(); }, []);
@@ -74,28 +82,35 @@ export default function Home() {
 
   // ── CRUD ─────────────────────────────────────────────────
   const handleSave = async (data: BirthdayFormData) => {
-    if (editing) {
-      await fetch(`/api/birthdays/${editing.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-    } else {
-      await fetch("/api/birthdays", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+    const url    = editing ? `/api/birthdays/${editing.id}` : "/api/birthdays";
+    const method = editing ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+      const payload = await res.json().catch(() => null);
+      throw new Error(payload?.error || "Error al guardar");
     }
+
     await fetchBirthdays();
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("¿Eliminar este cumpleaños?")) return;
     setDeleting(id);
-    await fetch(`/api/birthdays/${id}`, { method: "DELETE" });
-    await fetchBirthdays();
-    setDeleting(null);
+    try {
+      const res = await fetch(`/api/birthdays/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Error al eliminar");
+      await fetchBirthdays();
+    } catch {
+      alert("No se pudo eliminar. Intenta de nuevo.");
+    } finally {
+      setDeleting(null);
+    }
   };
 
   const openAdd  = () => { setEditing(null); setModalOpen(true); };
@@ -118,6 +133,13 @@ export default function Home() {
       </header>
 
       <main className="main">
+
+        {loadError && (
+          <div className="load-error">
+            <span>⚠️ No se pudieron cargar los cumpleaños.</span>
+            <button onClick={fetchBirthdays}>Reintentar</button>
+          </div>
+        )}
 
         {/* ── SECCIÓN: HOY ── */}
         <section className="section">
@@ -271,6 +293,17 @@ export default function Home() {
 
         /* Main */
         .main { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 40px; }
+
+        .load-error {
+          display: flex; align-items: center; justify-content: space-between; gap: 12px;
+          padding: 12px 16px; border-radius: var(--radius);
+          background: #e0555522; border: 1px solid var(--danger);
+          color: var(--text); font-size: 13px;
+        }
+        .load-error button {
+          background: none; border: 1px solid var(--danger); color: var(--text);
+          border-radius: var(--radius-sm); padding: 5px 12px; font-size: 12px; white-space: nowrap;
+        }
 
         /* Section */
         .section { display: flex; flex-direction: column; gap: 14px; }

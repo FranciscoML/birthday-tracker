@@ -23,7 +23,7 @@ export interface PushSubscriptionRecord {
 
 export type BirthdayFormData = {
   name: string;
-  note: string;
+  note: string | null;
   day: number;
   month: number;
   year: number | null;
