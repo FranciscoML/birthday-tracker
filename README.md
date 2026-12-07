@@ -10,7 +10,7 @@ Aplicación personal para gestionar cumpleaños con notificaciones push automát
 | Base de datos | Supabase (PostgreSQL) |
 | Notificaciones | Web Push API + VAPID |
 | Deploy | Vercel (Hobby) |
-| Runtime | Node.js 20.x |
+| Runtime | Node.js 24.x |
 
 ## Funcionalidades
 
@@ -56,7 +56,7 @@ cd birthday-tracker
 npm install
 ```
 
-Node 20.x es el runtime soportado (ver `.nvmrc`).
+Node 24.x es el runtime soportado (ver `.nvmrc`). Node 20 ya no está disponible en Vercel.
 
 ### 3. Variables de entorno
 
@@ -160,7 +160,7 @@ birthday-tracker/
 ├── schema.sql                            → SQL para Supabase
 ├── vercel.json                           → Cron: 0 13 * * * (8am Lima)
 ├── .env.example                          → Variables requeridas
-├── .nvmrc                                → Node 20
+├── .nvmrc                                → Node 24
 ├── setup.sh                              → Preparación local (sin generar código)
 └── package.json
 ```
@@ -169,19 +169,73 @@ birthday-tracker/
 
 1. Conectar el repositorio en [vercel.com](https://vercel.com)
 2. **Framework Preset → Next.js**
-3. **Node.js Version → 20.x** (o dejar que `engines`/`.nvmrc` lo definan;
+3. **Node.js Version → 24.x** (o dejar que `engines`/`.nvmrc` lo definan;
    evita un override manual distinto al del proyecto)
 4. Agregar las variables de entorno en **Settings → Environment Variables**
    (incluye `CRON_SECRET` si quieres proteger el cron)
 5. El deploy es automático en cada push a `main`
 
-### Sobre las métricas y recomendaciones de Vercel
+### Proteger el cron con `CRON_SECRET`
+
+`CRON_SECRET` es una contraseña interna que Vercel usa para demostrar que la
+llamada a `/api/push/cron` viene de su programador y no de un tercero.
+
+**1. Genera un secreto aleatorio** (guárdalo, lo usarás dos veces):
+
+```bash
+openssl rand -hex 32
+# o, si no tienes openssl:
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+**2. Añádelo en Vercel:**
+
+1. Entra al proyecto en [vercel.com](https://vercel.com) → **Settings**.
+2. Abre **Environment Variables**.
+3. Pulsa **Add New** (o **Create New**).
+4. Completa:
+   - **Key:** `CRON_SECRET`
+   - **Value:** el secreto generado en el paso 1
+   - **Environments:** marca al menos **Production** (puedes marcar también
+     Preview y Development si quieres probarlo ahí).
+5. Pulsa **Save**.
+6. Ve a **Deployments** → último deploy → **Redeploy**, para que la función
+   reciba la nueva variable. (Los cambios de variables no aplican solos hasta
+   un nuevo deploy).
+
+**3. (Opcional) Configúralo también en local:**
+
+Añade la misma línea a `.env.local` (está en la raíz y no se sube a GitHub):
+
+```bash
+CRON_SECRET=el-mismo-secreto
+```
+
+**4. Verifica que funciona:**
+
+```bash
+# Sin secreto → debe responder 401
+curl -i https://tu-dominio.vercel.app/api/push/cron
+
+# Con secreto → debe responder 200
+curl -i -H "Authorization: Bearer el-mismo-secreto" \
+  https://tu-dominio.vercel.app/api/push/cron
+```
+
+No hace falta tocar `vercel.json`: cuando `CRON_SECRET` existe en el proyecto,
+Vercel Cron envía automáticamente la cabecera
+`Authorization: Bearer <CRON_SECRET>` en cada ejecución.
+
+> Si rotas el secreto, actualiza la variable en Vercel y haz **Redeploy**.
+> Vercel Cron usará el nuevo valor automáticamente.
+
+
 
 - **Error Rate alto** suele venir de funciones que fallan por variables de
   entorno faltantes o por el cron sin protección. Este código ahora valida la
   configuración y devuelve errores explícitos (`401`/`500` con mensaje).
 - **Node.js Version Override**: si el dashboard muestra un override, bórralo y
-  deja que el proyecto use Node 20 (`engines` + `.nvmrc`).
+  deja que el proyecto use Node 24 (`engines` + `.nvmrc`).
 - **Build Multiple Deployments / Prevent Frontend-Backend Mismatches /
   Custom Domain**: son recomendaciones de producto (algunas requieren plan de
   pago o comprar un dominio). No se resuelven desde el código.

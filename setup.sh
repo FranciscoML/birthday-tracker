@@ -13,13 +13,13 @@ echo "============================"
 
 # ── Node ──────────────────────────────────────────────────
 if ! command -v node >/dev/null 2>&1; then
-  echo "❌ Node.js no está instalado. Instala Node 20.x (ver .nvmrc)."
+  echo "❌ Node.js no está instalado. Instala Node 24.x (ver .nvmrc)."
   exit 1
 fi
 
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
-if [ "$NODE_MAJOR" -lt 20 ]; then
-  echo "⚠️  Node $(node -v) detectado. Se recomienda Node 20.x (ver .nvmrc)."
+if [ "$NODE_MAJOR" -lt 22 ]; then
+  echo "⚠️  Node $(node -v) detectado. Se recomienda Node 24.x (ver .nvmrc)."
 fi
 
 # ── Dependencias ──────────────────────────────────────────
