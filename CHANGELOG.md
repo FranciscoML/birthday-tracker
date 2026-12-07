@@ -7,7 +7,11 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-Sin cambios pendientes.
+### Añadido
+
+- Favicon multi-resolución `src/app/favicon.ico` (16, 24, 32, 48, 64, 128 y
+  256 px), generado desde `public/icon-512.png`.
+- Archivos fuente `public/icon_*.ico` conservados en el repositorio.
 
 ## [v1.1.1] — 2026-12-07
 

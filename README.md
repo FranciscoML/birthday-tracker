@@ -140,6 +140,7 @@ birthday-tracker/
 │   │   │   └── push/
 │   │   │       ├── subscribe/route.ts    → POST + DELETE suscripción
 │   │   │       └── cron/route.ts         → Cron diario 8am Lima
+│   │   ├── favicon.ico                   → Favicon multi-tamaño (16–256 px)
 │   │   ├── globals.css                   → Design system + variables
 │   │   ├── layout.tsx                    → Metadata, PWA, iconos
 │   │   └── page.tsx                      → UI principal
